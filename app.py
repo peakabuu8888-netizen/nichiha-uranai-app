@@ -262,7 +262,7 @@ with tab1:
 
 with tab2:
     st.subheader("商品名・会社名の総格鑑定")
-    brand_input = st.text_input("商品名・会社名・屋号を入力", placeholder="例：エバーレコードパーツ")
+    brand_input = st.text_input("商品名・会社名・屋号を入力", placeholder="例：幸せとは仲間と奏でる人生の旅")
 
     if st.button("🔮 名称を占う", type="primary", use_container_width=True):
         if not brand_input.strip():
