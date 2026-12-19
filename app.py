@@ -31,19 +31,22 @@ def load_kanji_databases():
                 kyu[ch] = RADICAL_STROKES[r] + max(0, s) + off.get(r, 0)
             elif f == "kTotalStrokes":
                 shin[ch] = int(v.split()[0])
-                for b in z.open("Unihan_Variants.txt"):
-            l = b.decode().strip()
-            if not l or l[0] == "#": continue
-            c, f, v = l.split("\t")[:3]
-            ch = chr(int(c[2:], 16))
-            tgt = chr(int(v.split()[0][2:], 16))
-            if f == "kTraditionalVariant":
-                var[ch] = tgt
-            elif f in ("kSimplifiedVariant", "kZVariant") and tgt not in var:
-                var[tgt] = ch
-    for k, v in var.items():
-        if v in kyu: kyu[k] = max(kyu.get(k, 0), kyu[v])
+                        for line in z.open("Unihan_Variants.txt"):
+            txt = line.decode().strip()
+            if not txt or txt[0] == "#":
+                continue
+            code, tag, val = txt.split("\t")[:3]
+            src = chr(int(code[2:], 16))
+            dst = chr(int(val.split()[0].split("<")[0][2:], 16))
+            if tag == "kTraditionalVariant":
+                var[src] = dst
+            elif tag in ("kSimplifiedVariant", "kZVariant", "kSemanticVariant") and dst not in var:
+                var[dst] = src
+    for old_c, new_c in var.items():
+        if new_c in kyu:
+            kyu[old_c] = max(kyu.get(old_c, 0), kyu[new_c])
     return kyu, shin
+
 
 # ---------------------------------------------------------
 # 2. ひらがな、カタカナ伝統画数辞書（濁点・半濁点・小書き・長音対応）
