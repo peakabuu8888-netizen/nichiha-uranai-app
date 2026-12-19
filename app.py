@@ -296,4 +296,14 @@ now = datetime.now(jst)
 c1, c2 = st.columns(2)
 m_val = c1.selectbox("誕生月", range(1, 13), index=now.month - 1)
 d_val = c2.selectbox("誕生日", range(1, 32), index=now.day - 1)
+_, d_rank, d_desc = get_fortune(m_val + d_val)
+st.info(f"✨ {m_val}月{d_val}日の日付数霊：**{m_val + d_val}画**【{d_rank}】\n\n{d_desc}")
+
+if (m_val, d_val) in QUOTES:
+    p_name, p_year, p_quote = QUOTES[(m_val, d_val)]
+    st.success(f"🌟 {p_name}（{p_year}年生）\n\n「{p_quote}」")
+    p_tot, p_det = calc_text_strokes(p_name, font_mode, kyu_dict, shin_dict)
+    _, p_rank, p_desc = get_fortune(p_tot)
+    st.write(f"**総画：{p_tot}画【{p_rank}】**（{p_det}）")
+    st.write(p_desc)
 
