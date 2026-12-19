@@ -18,7 +18,7 @@ RADICAL_STROKES = (
 @st.cache_data(show_spinner="公的漢字データベース(Unihan/康煕辞典)と同期中...")
 def load_kanji_databases():
     """Unicode公式Unihanデータベースから康煕辞典画数（旧字体）と新字体画数を自動構築"""
-    url = "https://unicode.org"
+    url = "https://" + "unicode.org/Public/UCD/latest/ucd/Unihan.zip"
     kyu_dict = {}
     shin_dict = {}
     try:
@@ -283,8 +283,10 @@ with tab2:
                     st.info("💡 呼ばれるたびに音象徴（音の響き）が顧客や関わる人々の深層心理へ働きかけ、事業の繁栄を引き寄せます。")
             except ValueError as e:
                 st.error(f"【判定エラー】 {str(e)}")
-import pandas as pd
 from datetime import datetime, timezone, timedelta
 
-st.divider()
-st.subheader("365日の偉人と言霊")
+QUOTES = {
+    (12, 19): ("エディット・ピアフ", 1915, "愛すること、それは人生のすべてです。"),
+    (1, 3): ("坂本龍馬", 1836, "世の人は我を何とも言わば言え 我なす事は我のみぞ知る"),
+}
+
