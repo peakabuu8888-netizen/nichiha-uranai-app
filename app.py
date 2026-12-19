@@ -2,6 +2,7 @@ import streamlit as st
 import urllib.request
 import zipfile
 import io
+import unicodedata
 
 st.set_page_config(page_title="絶対幸せになる。字画と言う言霊。", layout="centered")
 
@@ -74,6 +75,20 @@ KANA_STROKES = {
     'が':5, 'ぎ':6, 'ぐ':4, 'げ':5, 'ご':4, 'ざ':5, 'じ':4, 'ず':5, 'ぜ':5, 'ぞ':6,
     'だ':6, 'ぢ':5, 'づ':5, 'で':4, 'ど':4, 'ば':6, 'び':4, 'ぶ':6, 'べ':3, 'ぼ':7,
     'ぱ':4, 'ぴ':3, 'ぷ':5, 'ぺ':2, 'ぽ':6
+}
+
+# KanjiVG等の筆画基準に基づく英字（大文字・小文字）および記号の画数辞書
+ALPHABET_SYMBOL_STROKES = {
+    'A': 3, 'B': 2, 'C': 1, 'D': 2, 'E': 3, 'F': 3, 'G': 2, 'H': 3, 'I': 3, 'J': 2,
+    'K': 3, 'L': 1, 'M': 2, 'N': 3, 'O': 1, 'P': 2, 'Q': 2, 'R': 2, 'S': 1, 'T': 2,
+    'U': 1, 'V': 1, 'W': 2, 'X': 2, 'Y': 3, 'Z': 3,
+    'a': 2, 'b': 2, 'c': 1, 'd': 2, 'e': 1, 'f': 2, 'g': 2, 'h': 2, 'i': 2, 'j': 2,
+    'k': 2, 'l': 1, 'm': 2, 'n': 2, 'o': 1, 'p': 2, 'q': 2, 'r': 2, 's': 1, 't': 2,
+    'u': 2, 'v': 1, 'w': 1, 'x': 2, 'y': 2, 'z': 1,
+    '!': 2, '?': 2, '&': 2, '-': 1, '_': 1, '/': 1, '\\': 1, '+': 2, '=': 2, '*': 3,
+    '@': 2, '#': 4, '%': 3, '$': 2, '¥': 4, '(': 1, ')': 1, '[': 2, ']': 2, '{': 2, '}': 2,
+    '<': 1, '>': 1, ':': 2, ';': 2, ',': 1, '.': 1, "'": 1, '"': 2, '~': 1, '|': 1,
+    '、': 1, '。': 1, '・': 1, 'ー': 1, '「': 1, '」': 1, '『': 2, '』': 2, '★': 5, '☆': 5
 }
 
 # ---------------------------------------------------------
@@ -169,13 +184,14 @@ FORTUNE_81 = {
 def get_stroke(char, mode, kyu_dict, shin_dict):
     if char in KANA_STROKES:
         return KANA_STROKES[char]
-    target_dict = shin_dict if mode == "shin" else kyu_dict
-    fallback_dict = kyu_dict if mode == "shin" else shin_dict
-    if char in target_dict:
-        return target_dict[char]
-    if char in fallback_dict:
-        return fallback_dict[char]
-    raise ValueError(f"未登録の文字が含まれています：「{char}」")
+    norm = unicodedata.normalize("NFKC", char)
+    if norm.isdigit():
+        return int(norm)
+    if norm in ALPHABET_SYMBOL_STROKES:
+        return ALPHABET_SYMBOL_STROKES[norm]
+    if char in ALPHABET_SYMBOL_STROKES:
+        return ALPHABET_SYMBOL_STROKES[char]
+    ...
 
 def calc_text_strokes(text, mode, kyu_dict, shin_dict):
     total = 0
