@@ -31,13 +31,18 @@ def load_kanji_databases():
                 kyu[ch] = RADICAL_STROKES[r] + max(0, s) + off.get(r, 0)
             elif f == "kTotalStrokes":
                 shin[ch] = int(v.split()[0])
-        for b in z.open("Unihan_Variants.txt"):
+                for b in z.open("Unihan_Variants.txt"):
             l = b.decode().strip()
-            if "\tkTraditionalVariant\t" in l:
-                c, _, v = l.split("\t")[:3]
-                var[chr(int(c[2:], 16))] = chr(int(v.split()[0][2:], 16))
+            if not l or l[0] == "#": continue
+            c, f, v = l.split("\t")[:3]
+            ch = chr(int(c[2:], 16))
+            tgt = chr(int(v.split()[0][2:], 16))
+            if f == "kTraditionalVariant":
+                var[ch] = tgt
+            elif f in ("kSimplifiedVariant", "kZVariant") and tgt not in var:
+                var[tgt] = ch
     for k, v in var.items():
-        if v in kyu: kyu[k] = kyu[v]
+        if v in kyu: kyu[k] = max(kyu.get(k, 0), kyu[v])
     return kyu, shin
 
 # ---------------------------------------------------------
