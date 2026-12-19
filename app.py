@@ -283,3 +283,8 @@ with tab2:
                     st.info("💡 呼ばれるたびに音象徴（音の響き）が顧客や関わる人々の深層心理へ働きかけ、事業の繁栄を引き寄せます。")
             except ValueError as e:
                 st.error(f"【判定エラー】 {str(e)}")
+import pandas as pd
+from datetime import datetime, timezone, timedelta
+
+st.divider()
+st.subheader("365日の偉人と言霊")
