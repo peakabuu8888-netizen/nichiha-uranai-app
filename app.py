@@ -15,43 +15,30 @@ RADICAL_STROKES = (
     [7]*20 + [8]*9 + [9]*11 + [10]*8 + [11]*6 + [12]*4 +
     [13]*4 + [14]*2 + [15]*1 + [16]*2 + [17]*1
 )
-
-@st.cache_data(show_spinner="公的漢字データベース(Unihan/康煕辞典)と同期中...")
+@st.cache_data
 def load_kanji_databases():
-    """Unicode公式Unihanデータベースから康煕辞典画数（旧字体）と新字体画数を自動構築"""
-    url = "https://" + "unicode.org/Public/UCD/latest/ucd/Unihan.zip"
-    kyu_dict = {}
-    shin_dict = {}
-    try:
-        req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"})
-        with urllib.request.urlopen(req, timeout=20) as res:
-            zip_bytes = io.BytesIO(res.read())
-        with zipfile.ZipFile(zip_bytes) as zf:
-            with zf.open("Unihan_IRGSources.txt") as f:
-                for raw_line in f:
-                    line = raw_line.decode("utf-8").strip()
-                    if not line or line.startswith("#"):
-                        continue
-                    parts = line.split("\t")
-                    if len(parts) < 3:
-                        continue
-                    cp_str, field, val = parts[0], parts[1], parts[2]
-                    char = chr(int(cp_str[2:], 16))
-
-                    # 康煕辞典画数（部首画数 ＋ 残画数）
-                    if field == "kRSKangXi":
-                        first_entry = val.split()[0]
-                        rad_str, res_str = first_entry.split(".")
-                        rad_num = int(rad_str.replace("'", ""))
-                        res_num = int(res_str)
-                        kyu_dict[char] = RADICAL_STROKES[rad_num] + max(0, res_num)
-
-                    # 現代新字体（総画数）
-                    elif field == "kTotalStrokes":
-                        shin_dict[char] = int(val.split()[0])
-    except Exception as e:
-        st.error(f"外部データベースとの通信に失敗しました: {e}")
-    return kyu_dict, shin_dict
+    u = "https://unicode.org"
+    kyu, shin, var = {}, {}, {}
+    off = {85: 1, 140: 3, 162: 4, 61: 1, 64: 1, 94: 1, 113: 1, 145: 1, 163: 4, 170: 5}
+    with zipfile.ZipFile(io.BytesIO(urllib.request.urlopen(u).read())) as z:
+        for b in z.open("Unihan_IRGSources.txt"):
+            l = b.decode().strip()
+            if not l or l[0] == "#": continue
+            c, f, v = l.split("\t")[:3]
+            ch = chr(int(c[2:], 16))
+            if f == "kRSKangXi":
+                r, s = map(int, v.split()[0].replace("'", "").split("."))
+                kyu[ch] = RADICAL_STROKES[r] + max(0, s) + off.get(r, 0)
+            elif f == "kTotalStrokes":
+                shin[ch] = int(v.split()[0])
+        for b in z.open("Unihan_Variants.txt"):
+            l = b.decode().strip()
+            if "\tkTraditionalVariant\t" in l:
+                c, _, v = l.split("\t")[:3]
+                var[chr(int(c[2:], 16))] = chr(int(v.split()[0][2:], 16))
+    for k, v in var.items():
+        if v in kyu: kyu[k] = kyu[v]
+    return kyu, shin
 
 # ---------------------------------------------------------
 # 2. ひらがな・カタカナ伝統画数辞書（濁点・半濁点・小書き・長音対応）
@@ -181,17 +168,21 @@ FORTUNE_81 = {
 # ---------------------------------------------------------
 # 4. 画数計算＆五格ロジック
 # ---------------------------------------------------------
-def get_stroke(char, mode, kyu_dict, shin_dict):
-    if char in KANA_STROKES:
-        return KANA_STROKES[char]
-    norm = unicodedata.normalize("NFKC", char)
-    if norm.isdigit():
-        return int(norm)
-    if norm in ALPHABET_SYMBOL_STROKES:
-        return ALPHABET_SYMBOL_STROKES[norm]
-    if char in ALPHABET_SYMBOL_STROKES:
-        return ALPHABET_SYMBOL_STROKES[char]
-    ...
+
+def get_stroke(ch, mode, kyu, shin):
+    if ch in KANA_STROKES:
+        return KANA_STROKES[ch]
+    n = unicodedata.normalize("NFKC", ch)
+    if n.isdigit():
+        return int(n)
+    if n in ALPHABET_SYMBOL_STROKES:
+        return ALPHABET_SYMBOL_STROKES[n]
+    d1, d2 = (shin, kyu) if mode == "shin" else (kyu, shin)
+    if ch in d1:
+        return d1[ch]
+    if ch in d2:
+        return d2[ch]
+    raise ValueError(f"未登録の文字：{ch}")
 
 def calc_text_strokes(text, mode, kyu_dict, shin_dict):
     total = 0
