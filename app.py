@@ -31,21 +31,22 @@ def load_kanji_databases():
                 kyu[ch] = RADICAL_STROKES[r] + max(0, s) + off.get(r, 0)
             elif f == "kTotalStrokes":
                 shin[ch] = int(v.split()[0])
-            for line in z.open("Unihan_Variants.txt"):
-            txt = line.decode().strip()
-            if not txt or txt[0] == "#":
-            continue
-            code, tag, val = txt.split("\t")[:3]
-            src = chr(int(code[2:], 16))
-            dst = chr(int(val.split()[0].split("<")[0][2:], 16))
-            if tag == "kTraditionalVariant":
-            var[src] = dst
-            elif tag in ("kSimplifiedVariant", "kZVariant", "kSemanticVariant") and dst not in var:
-            var[dst] = src
-            for old_c, new_c in var.items():
-            if new_c in kyu:
-            kyu[old_c] = max(kyu.get(old_c, 0), kyu[new_c])
-            return kyu, shin
+            for ln in z.open("Unihan_Variants.txt"):
+            s = ln.decode().strip()
+            if not s or s[0] == "#":
+                continue
+            p = s.split("\t")
+            a = chr(int(p[0][2:], 16))
+            b = chr(int(p[2].split()[0].split("<")[0][2:], 16))
+            if p[1] == "kTraditionalVariant":
+                var[a] = b
+            elif p[1] in ("kSimplifiedVariant", "kZVariant", "kSemanticVariant") and b not in var:
+                var[b] = a
+    for x, y in var.items():
+        if y in kyu:
+            kyu[x] = max(kyu.get(x, 0), kyu[y])
+    return kyu, shin
+
 
 
 # ---------------------------------------------------------
