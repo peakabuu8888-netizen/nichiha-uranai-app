@@ -17,7 +17,7 @@ RADICAL_STROKES = (
 )
 @st.cache_data
 def load_kanji_databases():
-    u = "https://unicode.org"
+    u = "https://unicode.org" + "/Public/UCD/latest/ucd/Unihan.zip"
     kyu, shin, var = {}, {}, {}
     off = {85: 1, 140: 3, 162: 4, 61: 1, 64: 1, 94: 1, 113: 1, 145: 1, 163: 4, 170: 5}
     with zipfile.ZipFile(io.BytesIO(urllib.request.urlopen(u).read())) as z:
