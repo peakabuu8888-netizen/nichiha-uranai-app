@@ -17,7 +17,8 @@ RADICAL_STROKES = (
 @st.cache_data(show_spinner="公的漢字データベース(Unihan/康煕辞典)と同期中...")
 def load_kanji_databases():
     """Unicode公式Unihanデータベースから康煕辞典画数（旧字体）と新字体画数を自動構築"""
-    url = "https://unicode.org"
+    url = "https://unicode.org" + "/Public/UCD/latest/ucd/Unihan.zip"
+    
     kyu_dict = {}
     shin_dict = {}
     try:
