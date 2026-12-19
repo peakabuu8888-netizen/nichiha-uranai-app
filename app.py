@@ -289,4 +289,11 @@ QUOTES = {
     (12, 19): ("エディット・ピアフ", 1915, "愛すること、それは人生のすべてです。"),
     (1, 3): ("坂本龍馬", 1836, "世の人は我を何とも言わば言え 我なす事は我のみぞ知る"),
 }
+st.divider()
+st.subheader("📅 365日の偉人と言霊占い")
+jst = timezone(timedelta(hours=9))
+now = datetime.now(jst)
+c1, c2 = st.columns(2)
+m_val = c1.selectbox("誕生月", range(1, 13), index=now.month - 1)
+d_val = c2.selectbox("誕生日", range(1, 32), index=now.day - 1)
 
